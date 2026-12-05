@@ -155,7 +155,7 @@ BEGIN
                           WHEN 1 => ok := ok AND size = 2048;
                           WHEN 2 => ok := ok AND size = 4096;
                           WHEN 3 | 6 => ok := ok AND size = 16384;
-                          WHEN 4 => ok := ok AND size = 8192;
+                          WHEN 4 | 7 => ok := ok AND size = 8192;
                           WHEN OTHERS => ok := false;
                         END CASE;
                       WHEN 2 | 4 | 5 => IF size /= 4 THEN ok := false; END IF;
@@ -193,7 +193,7 @@ BEGIN
                       IF data /= 0 THEN state <= bad; END IF;
                     WHEN 4 =>
                       mapper <= data;
-                      IF data > 6 THEN state <= bad; END IF;
+                      IF data > 7 THEN state <= bad; END IF;
                     WHEN 27 => IF w = 0 THEN state <= bad; END IF;
                     WHEN OTHERS => NULL;
                   END CASE;

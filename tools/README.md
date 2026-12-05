@@ -99,8 +99,9 @@ Use `--help` for all options. See [keyboard input](../docs/KEYBOARD-INPUT.md),
 
 ## Printer images
 
-Copy `examples/blank-printer.vbp` to a new name and mount it under Printer in
-the OSD, or create one with Python:
+Use **Printer > New Printer Image** with MiSTer Main 20261203 or later. To
+prepare a file for manual mounting, copy `examples/blank-printer.vbp` to a new
+name or create one with Python:
 
 ```sh
 python3 tools/new_printer.py session.vbp
@@ -112,7 +113,7 @@ The creator defaults to a 1 MiB image; `--size BYTES` changes its capacity.
 Omit its filename to create a timestamped name. Creation and extraction are
 independent scripts.
 
-After Stop and Save, wait for Ready and unmount before exporting. Export
+After **Stop Capture and Save**, wait for **Capture saved** and unmount before exporting. Export
 preserves all eight bits and exact payload length. It refuses existing outputs
 and incomplete/error sessions unless `--recover` is explicit. Optional
 `--session N`, `--text FILE`, `--remove-nul` and `--normalize-crlf` select a

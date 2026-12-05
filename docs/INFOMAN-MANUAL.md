@@ -7,7 +7,7 @@ This page holds only what the booklet leaves out: MiSTer tape handling, command 
 ## Tapes on MiSTer
 
 - The database name entered at `DB:` is separate from the `.vbt` filename. Give a source and its edited output different filenames so that you keep the original.
-- For every new database or edited copy, copy [the blank tape image](../examples/blank-tape.vbt) to a new name and mount the copy in **Mount Record Tape**. The first recording after mounting, rewinding the record deck or resetting starts at the beginning of the image.
+- For every new database or edited copy, use **Tapes > Create New Tape** with MiSTer Main 20261203 or later. On older Main versions, copy [the blank tape image](../examples/blank-tape.vbt) to a new name and mount it with **Tapes > Mount Record Tape**. The first recording after mounting, rewinding the record deck or resetting starts at the beginning of the image.
 - Both decks only move forward, and stopping does not rewind. Use **Rewind Playback Tape** or re-mount the image before each REVIEW or EDIT pass.
 - Finish through the program (SPECIAL or `EXIT`), then wait for the user LED to clear before changing tapes or cores. **Tape idle** only means the controller is inactive; to confirm a recording, read it back with REVIEW and `PRINT ALL`.
 
@@ -37,7 +37,7 @@ See [tape operation](TAPE.md) for image preparation and controller details.
 
 ### Printing on MiSTer
 
-The original cartridge hangs on PTR: its printer routine uses an uninitialized line count and attempts 256 lines of unintended memory. Set **Printer > Info. Manager Fix** to On before loading the cartridge, mount a printer capture image, select 300 baud and start capture before the PTR command. See [printer capture images](PRINTER.md) for setup and export.
+The original cartridge hangs on PTR because its printer routine uses an uninitialized line count and attempts 256 lines of unintended memory. Set **Printer > Info. Manager Fix** to On before loading the cartridge. Create or mount a printer capture image, select 300 baud and start capture before the PTR command. See [printer capture images](PRINTER.md) for setup and export.
 
 Output is the screen text, converted to ASCII: each 16-character screen line is indented five spaces and ends with carriage return and line feed.
 

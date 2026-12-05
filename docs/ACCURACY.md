@@ -25,7 +25,7 @@ The main references are Kevtris's *VideoBrain Unwrapped*, Sean Riddle's preserve
 | F8 CPU and bus | Instruction cycle timings have been cross-referenced against the available manufacturer documentation and secondary references. Execution, ROMC cycles, interrupts, clock gating and contention have extensive focused coverage. | Further progress chiefly needs test ROMs, diagnostics and oscilloscope or logic-analyzer measurements. Board wait costs and oscillator phase need direct comparison. No comparative accuracy ranking against MAME is established. |
 | UV201 | Registers, object fetching, FIFO, rendering, modifiers, zoom and freeze capture work across tested software. No current visible discrepancy has been identified. | Highest priority for exhaustive original-machine tests, including access timing, counter phase and edge cases that ordinary software may not expose. |
 | UV202 | Clock and bus control, DMA arbitration and native interlaced output work across tested software. | Lower-priority hardware verification of clock/bus timing, field transitions, half-line seams and sync widths. |
-| Cartridges and software | All eighteen known cartridges are supported. Coverage extends beyond startup to gameplay, APL/S programs, tape round trips, Timeshare sessions and Information Manager operations. | Financier does not fully work because the ROM is incomplete; no good dump exists at time of writing. Information Manager has some bugs due to its prototype nature. |
+| Cartridges and software | All eighteen known cartridges are supported, including the complete 8 KiB Financier dump as of VideoBrain 20261203. Coverage extends beyond startup to gameplay, APL/S programs, tape round trips, Timeshare sessions and Information Manager operations. | The older 4 KiB Financier dump is incomplete. Information Manager has known prototype ROM issues. |
 | Keyboard and joysticks | Keyboard matrix, calibration, four analog sticks, fire buttons and paired controls work well in MiSTer use. Games are fully playable with the current timing model. | Physical pot ranges, pulse widths, trim effects and UV201 freeze-counter phase need measurements. Current presets provide practical travel and centering; exact hardware behavior may be less convenient. |
 | Audio | DAC writes, sound-clock latching, filtering and output work. Tempest's Music Teacher 1 recordings confirm sidebands on original hardware, supporting the audible grit as characteristic of the machine. | Exact sideband levels, timing and analog response remain unverified. The receiver and recording path affect comparisons. |
 | Expander 1 and tape | Firmware execution, host signaling, digital tape save/load, Timeshare UART and independent printer capture are implemented. Difficult tape and peripheral paths have been exercised. | Detailed guides retain the evidence limits for individual workflows. Analog cassette circuitry, physical printing and Expander 2 acoustic modem behavior are outside the implemented digital interfaces. |
@@ -33,6 +33,10 @@ The main references are Kevtris's *VideoBrain Unwrapped*, Sean Riddle's preserve
 The [cartridge status](CARTRIDGES.md), [joystick notes](JOYSTICK.md), and [Expander 1 notes](EXPANDER1.md) describe the boundaries in more detail.
 
 ## Software validation
+
+### Financier
+
+VideoBrain 20261203 recognizes the complete 8 KiB dump (CRC-32 `5237F97B`) and maps both ROM halves. The mapper regression covers reads from both halves and checks that writes leave the ROM intact. The older 4 KiB dump can display the opening screen but lacks code needed to submit an entry. See the [Financier cartridge notes](CARTRIDGES.md#financier).
 
 ### Money Minder
 
@@ -92,10 +96,5 @@ Further Music Teacher patch improvements and a possible musical homebrew explori
 
 ### Experimental intensity mapping
 
-Video > Colors defaults to 16 (Original), retaining the established two-level
-palette. The optional 32 (Patent) mode uses both intensity bits for four
-ordered RGB levels. The [Umtech patent](https://patents.google.com/patent/US4232374A/en) specifies four
-intensities; the current numerical levels are experimental and have not been
-matched to analog measurements. See [color values](TINYBASIC-COLORS.md). This
-optional mode changes the BIOS color bars, which use intensity codes 01 and 10.
-Whether the original machine supported four distinct intensities is unresolved.
+Video > Colors defaults to 16 (Original), retaining the established two-level palette. The optional 32 (Patent) mode uses both intensity bits for four ordered RGB levels. The [Umtech patent](https://patents.google.com/patent/US4232374A/en) specifies four intensities; the current numerical levels are experimental and have not been
+matched to analog measurements. See [color values](TINYBASIC-COLORS.md). This optional mode changes the BIOS color bars, which use intensity codes 01 and 10.

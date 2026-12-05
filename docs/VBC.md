@@ -41,7 +41,7 @@ beginning with `RIFF` are interpreted as containers, including when named BIN.
 | --- | --- | --- |
 | 0 | 2 | Major version, 1 |
 | 2 | 2 | Minor version, 0 |
-| 4 | 2 | Hardware profile, 0-6 |
+| 4 | 2 | Hardware profile, 0-7 |
 | 6 | 2 | Profile version, 1 |
 | 8 | 16 | Software UUID |
 | 24 | 4 | Software revision, nonzero |
@@ -72,10 +72,11 @@ ROM writes have no effect except the defined bank-selection writes.
 | 4 | Information Manager | 8192 | ROM at 1000-17FF and 3000-3FFF; 1K RAM mirrored at 1800-1FFF |
 | 5 | Standard + 4K RAM | 1-4096 | Profile 0 plus 4K workspace RAM at 3000-3FFF |
 | 6 | BASIC | 16384 | Selected 2K ROM bank at 1000-17FF; 1K RAM mirrored at 1800-1FFF; 4K workspace RAM at 3000-3FFF |
+| 7 | Financier | 8192 | ROM at 1000-1FFF and 3000-3FFF; no RAM |
 
 Standard, Timeshare, Money Minder, and profile 5 store their ROM consecutively
 from payload offset zero. Information Manager stores its 2K CS1 ROM at offset
-0000, 2K zero padding at 0800, and its expansion ROM at 1000.
+0000, 2K zero padding at 0800, and its expansion ROM at 1000. Financier stores its 1000-1FFF ROM at offset 0000 and its 3000-3FFF ROM at 1000.
 
 Profiles 0 and 5 retain short payloads without file padding. Unpopulated ROM
 bytes read as FF, including through DMA. Images of 1-2048 bytes use a 2K

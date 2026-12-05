@@ -14,10 +14,7 @@ cartridge ROMs and Expander 1 firmware are supplied separately; see
 | [Blank tape](blank-tape.vbt) | Writable image for [tape recording](../docs/TAPE.md). |
 | [Blank printer image](blank-printer.vbp) | Empty image for [printer capture](../docs/PRINTER.md). |
 
-Load `.vbk` files with **Keyboard > Load Keyboard File** at the appropriate
-software prompt. Mount `.vbt` files in a tape deck and `.vbp` files under
-**Printer > Mount Capture Image**. Follow each collection's instructions for
-required firmware, software and validation limits.
+Load `.vbk` files with **Load VBK** at the appropriate software prompt. Mount `.vbt` files in a tape deck and `.vbp` files under **Printer > Mount Printer Image**. Follow each collection's instructions for required firmware, software and validation limits.
 
 ## Validation
 

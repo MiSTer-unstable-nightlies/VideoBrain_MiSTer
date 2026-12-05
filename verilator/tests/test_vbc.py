@@ -33,7 +33,7 @@ def container(profile=0, rom=None, extras=(), head=None):
 
 def cases():
     # valid, mapper, preset (0 = default; 2 = Tennis)
-    for profile in range(7):
+    for profile in range(8):
         yield container(profile), 1, profile, 0
     yield container(extras=((b"JOYS", bytes((255, 255, 2, 0))),)), 1, 0, 2
     yield container(extras=((b"JOYS", bytes(4)),)), 1, 0, 0
@@ -55,7 +55,7 @@ def cases():
     for profile in (0, 5):
         for size in (1, 37, 180, 1024, 2049, 4095):
             yield container(profile, bytes([0x6D]) * size), 1, profile, 0
-    for offset, value in ((0, 2), (2, 1), (4, 7), (6, 2), (24, 0), (28, 1)):
+    for offset, value in ((0, 2), (2, 1), (4, 8), (6, 2), (24, 0), (28, 1)):
         head = bytearray(container()[20:52])
         head[offset] = value
         yield container(head=head), 0, 0, 0

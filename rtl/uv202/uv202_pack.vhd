@@ -63,6 +63,7 @@ PACKAGE uv202_pack IS
   CONSTANT CART_INFOMAN    : natural := 4;
   CONSTANT CART_EXP_RAM    : natural := 5;
   CONSTANT CART_BASIC      : natural := 6;
+  CONSTANT CART_FINANCIER  : natural := 7;
   CONSTANT CART_UNRECOGNIZED: natural := 255;
 
   -- crc-32 fingerprints from mame's hash/vidbrain.xml software list
@@ -80,7 +81,9 @@ PACKAGE uv202_pack IS
   CONSTANT CART_CRC_VICE_VERSA    : uv32 := x"E23504EE";
   CONSTANT CART_CRC_TIMESHARE     : uv32 := x"957D7246";
   CONSTANT CART_CRC_MONEYMINDER   : uv32 := x"4F588081";
-  CONSTANT CART_CRC_FINANCIER     : uv32 := x"721A4A14";
+  -- 4K first half of financier, kept as a standard image
+  CONSTANT CART_CRC_FINANCIER_4K  : uv32 := x"721A4A14";
+  CONSTANT CART_CRC_FINANCIER     : uv32 := x"5237F97B";
   CONSTANT CART_CRC_DEMONSTRATION : uv32 := x"A59EB765";
   CONSTANT CART_CRC_COMPLANG      : uv32 := x"9106CD4B";
   CONSTANT CART_CRC_INFOMAN       : uv32 := x"B5CB57CE";

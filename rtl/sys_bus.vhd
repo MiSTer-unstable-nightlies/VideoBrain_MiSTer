@@ -106,7 +106,7 @@ ARCHITECTURE rtl OF sys_bus IS
              hash = CART_CRC_TENNIS OR
              hash = CART_CRC_CHECKERS OR
              hash = CART_CRC_VICE_VERSA OR
-             hash = CART_CRC_FINANCIER OR
+             hash = CART_CRC_FINANCIER_4K OR
              hash = CART_CRC_DEMONSTRATION;
     END IF;
     RETURN false;
@@ -588,6 +588,9 @@ BEGIN
              (cart_declared = '0' OR cart_profile = CART_INFOMAN) THEN
             cart_loaded_l <= '0';
           END IF;
+        ELSIF cart_size = to_unsigned(16#2000#, cart_size'length) AND
+              (NOT cart_crc) = CART_CRC_FINANCIER THEN
+          cart_auto_type <= to_unsigned(CART_FINANCIER, 8);
         ELSIF is_standard_cart(cart_crc, cart_size) THEN
           cart_auto_type <= to_unsigned(CART_STD, 8);
         END IF;
@@ -729,6 +732,8 @@ BEGIN
         WHEN 2 => chip := 4 + to_integer(a_eff(11 DOWNTO 11));
       END CASE;
       cart_cpu_a <= to_unsigned(chip * 2048, 14) OR resize(a_eff(10 DOWNTO 0), 14);
+    ELSIF cart_effective_type = CART_FINANCIER AND exp = '1' THEN
+      cart_cpu_a <= '0' & '1' & a_eff(11 DOWNTO 0);
     END IF;
   END PROCESS;
 
@@ -765,7 +770,8 @@ BEGIN
   END PROCESS;
 
   cart_exp_rom <= exp AND to_std_logic(cart_effective_type = CART_COMPLANG OR
-                                      cart_effective_type = CART_INFOMAN);
+                                      cart_effective_type = CART_INFOMAN OR
+                                      cart_effective_type = CART_FINANCIER);
 
   cart_ram_rd <= (cs2 AND to_std_logic(cart_effective_type = CART_TIMESHARE)) OR
                  (cs2 AND to_std_logic(cart_effective_type = CART_BASIC)) OR

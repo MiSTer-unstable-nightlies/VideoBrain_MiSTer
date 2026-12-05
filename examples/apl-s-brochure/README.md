@@ -3,9 +3,7 @@
 Type-ins from the VideoBrain *APL/S: The Computational Language* brochure,
 PDF pages 3-5.
 
-Load one `.vbk` at a fresh Computational Language prompt using
-Keyboard > Load Keyboard File. Each has an entry-ready `(Source).txt`
-listing and a descriptive `.txt` sidecar with the keyboard file's SHA1.
+Load one `.vbk` at a fresh Computational Language prompt using **Load VBK**. Each has an entry-ready `(Source).txt` listing and a descriptive `.txt` sidecar with the keyboard file's SHA1.
 
 | Example / matching VBK | Page | Use |
 | --- | --- | --- |

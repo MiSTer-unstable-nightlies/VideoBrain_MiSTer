@@ -18,6 +18,7 @@ PROFILES = {
     "information-manager": (4, (8192,)),
     "4k-ram": (5, range(1, 4097)),
     "basic": (6, (16384,)),
+    "financier": (7, (8192,)),
 }
 TEXT = {
     "name": b"NAME", "author": b"AUTH", "publisher": b"PUBL",
@@ -105,7 +106,7 @@ def decode(data):
         raise ValueError("HEAD and ROM are required")
     major, minor, profile, version, _, revision, features = struct.unpack(
         "<HHHH16sII", fields[b"HEAD"])
-    if (major, minor, version, features) != (1, 0, 1, 0) or profile > 6:
+    if (major, minor, version, features) != (1, 0, 1, 0) or profile > 7:
         raise ValueError("Unsupported format, hardware profile, or required features")
     if revision == 0:
         raise ValueError("Revision must be nonzero")

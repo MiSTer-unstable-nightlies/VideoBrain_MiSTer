@@ -1,6 +1,6 @@
 | Item | Details |
 | --- | --- |
-| Title | Tiny BASIC Enhanced 1.9 |
+| Title | Tiny BASIC Enhanced 2.0 candidate |
 | Based on | Tiny BASIC for F8 by Jerry D. Fox |
 | Port | Continuing port work previously done by Sean Riddle |
 | Display | 24 x 15; 3072 bytes for programs and arrays |
@@ -8,9 +8,10 @@
 | Tape | Expander 1; program text only; rewind before reading |
 | Keyboard | Shift+T: <; Shift+Y: >; Shift toggles symbols |
 
-Version 1.9 completes a hardware-confirmed two-record SAVE with matching CRCs,
-reports TAPE OK and returns to READY. Restart/LOAD, LIST/RUN, VERI and COMP remain
-the release checks against the same candidate.
+On MiSTer, the 2.0 candidate (CRC-32 `4ACC6012`) loaded an eight-line program
+with TAPE OK, listed and ran it correctly, and returned to READY with serial
+output still active. See the [tape acceptance examples](../examples/tinybasic-examples/README.md#enhanced-20-tape-acceptance-49-52)
+for the remaining checks.
 
 | Command | Aliases | Function |
 | --- | --- | --- |

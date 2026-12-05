@@ -126,7 +126,7 @@ static void usage(const char* a0) {
 "  --res2 FILE   optional RES2 ROM (ioctl index 1)\n"
 "  --cart FILE   cartridge image (ioctl index 2)\n"
 "  --run         start running immediately\n"
-"  --cart-type N fallback profile: 0 standard, 1 Timeshare, 2 Money Minder, 3 CompLang, 4 Infoman, 5 4K RAM, 6 BASIC\n", a0);
+"  --cart-type N fallback profile: 0 standard, 1 Timeshare, 2 Money Minder, 3 CompLang, 4 Infoman, 5 4K RAM, 6 BASIC, 7 Financier\n", a0);
 }
 
 int main(int argc, char** argv, char** env) {

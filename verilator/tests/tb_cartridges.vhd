@@ -253,7 +253,7 @@ BEGIN
           ELSIF expected_profile = 3 THEN
             write_at(16#1C00#, 16#C7#); read_at(16#1C00#, 16#C7#);
             dma_at(16#1C00#, 16#C7#); read_at(16#3000#, 16#6D#);
-          ELSIF expected_profile = 4 THEN
+          ELSIF expected_profile = 4 OR expected_profile = 7 THEN
             read_at(16#3000#, 16#6D#);
           ELSIF expected_profile = 5 OR expected_profile = 6 THEN
             write_at(16#3000#, 16#D8#); read_at(16#3000#, 16#D8#);
@@ -422,6 +422,16 @@ BEGIN
     read_at(16#1800#, 17); read_at(16#3800#, 16#5A#);
     fallback <= to_unsigned(CART_STD, 8); tick;
     read_at(16#1800#, 17); read_at(16#3800#, 255);
+    -- financier: 4k at 1000-1fff, second 4k at 3000-3fff, no cartridge ram
+    fallback <= to_unsigned(CART_FINANCIER, 8); tick;
+    read_at(16#1000#, 16); read_at(16#17FF#, 16);
+    read_at(16#1800#, 17); read_at(16#1FFF#, 17);
+    read_at(16#3000#, 18); read_at(16#37FF#, 18);
+    read_at(16#3800#, 19); read_at(16#3FFF#, 19);
+    dma_at(16#1000#, 16); dma_at(16#1800#, 17); dma_at(16#1FFF#, 17);
+    write_at(16#1800#, 16#33#); read_at(16#1800#, 17);
+    write_at(16#3800#, 16#33#); read_at(16#3800#, 19);
+    write_at(16#3000#, 16#33#); read_at(16#3000#, 18);
 
     fallback <= to_unsigned(CART_BASIC, 8); tick;
     read_at(16#1000#, 16);

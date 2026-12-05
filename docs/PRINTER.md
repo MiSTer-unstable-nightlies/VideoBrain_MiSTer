@@ -7,14 +7,11 @@ capture controller sends no acknowledgements or response characters.
 
 ## Capture a report or session
 
-**Printer > New Capture Image** is hidden in release builds until a Main_MiSTer with VideoBrain image-creation support is released. To enable it, build the core with the `VIDEOBRAIN_IMAGE_CREATE` macro (uncomment its line in `VideoBrain.qsf`). With that support, it creates and mounts a 1 MiB blank in the `saves` subdirectory of the core's games directory. Files are named `Printer_1.vbp`, `Printer_2.vbp`, and so on without replacing existing files. Close the OSD to see the result, then wait for **Printer ready** before starting capture. This entry is disabled while the printer is busy. Older Main versions require the blank-file procedure below.
-
 Information Manager's original prototype has printer row-count and serial startup problems in the tested execution path. **Printer > Info. Manager Fix** is Off by default, preserving the original software. To use the correction, select On before loading the original cartridge. Reload after changing this option in either direction. The core corrects only its loaded RAM copy of the recognized original image; automatic mapper detection still applies.
 
-1. Copy `examples/blank-printer.vbp` to the SD card under a new name, or create
-   an image with the tool below. Use a different file from either tape image.
-2. Load Expander 1 firmware and a cartridge with printer support.
-3. In **Printer > Mount Capture Image**, mount that file. The menu shows **Printer Busy** while the image is scanned, and a **Printer ready** popup follows. Mounting does not write the file.
+1. Load Expander 1 firmware and a cartridge with printer support.
+2. On MiSTer Main 20261203 or later, choose **Printer > New Printer Image** to create and mount a 1 MiB blank. New images are named `Printer_1.vbp`, `Printer_2.vbp`, and so on in the `saves` subdirectory of the core's games directory. Existing files are preserved. This entry is disabled while the printer is busy. On older Main versions, copy `examples/blank-printer.vbp` to the SD card under a new name or create an image with the tool below, then choose **Printer > Mount Printer Image**.
+3. Close the OSD and wait for **Printer ready** after the mount scan.
 4. Select **Capture Baud**, then **Start Capture**. Wait for **Capture started** (or **Printer Active** in the menu) before requesting printer output. Information Manager uses 300; Timeshare uses its selected 110/300 transmission rate. Baud changes apply to the next session.
 5. In Information Manager REVIEW, request `P DESC PTR`, `P ALL PTR`, or
    `TOTAL PTR` with the usual database/tape prerequisites. For simultaneous

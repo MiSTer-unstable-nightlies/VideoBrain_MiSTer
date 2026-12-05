@@ -14,6 +14,7 @@ See [accuracy and remaining work](docs/ACCURACY.md).
 
 - Core: latest .rbf from [releases](releases) in /media/fat/_Computers
 - ROMs and media: /media/fat/games/VideoBrain
+- Creating tape and printer images from the OSD requires [MiSTer Main 20261203](https://github.com/MiSTer-devel/Main_MiSTer/blob/master/releases/MiSTer_20261203) or later
 - boot0.rom: required BIOS; combine the two dumps below with the [BIOS tool](tools/README.md#bios)
 - boot1.rom: Expander 1 firmware; required for Information Manager, Timeshare and tape operation. Also loadable from the OSD
 
@@ -31,15 +32,19 @@ See [accuracy and remaining work](docs/ACCURACY.md).
 | Load Cartridge | .vbc, .bin | [Cartridge assembly and mapping](docs/CARTRIDGES.md) |
 | Tapes > Mount Playback Tape | .vbt | [Read-only tape playback](docs/TAPE.md) |
 | Tapes > Mount Record Tape | .vbt | [Tape recording](docs/TAPE.md) |
-| Keyboard > Load Keyboard File | .vbk | [Automatic key entry and music](docs/KEYBOARD-INPUT.md) |
-| Printer > Mount Capture Image | .vbp | [Printer capture and export](docs/PRINTER.md) |
+| Tapes > Create New Tape | .vbt | [Create a blank recording image](docs/TAPE.md) |
+| Load VBK | .vbk | [Automatic key entry and music](docs/KEYBOARD-INPUT.md) |
+| Printer > Mount Printer Image | .vbp | [Printer capture and export](docs/PRINTER.md) |
+| Printer > New Printer Image | .vbp | [Create a blank capture image](docs/PRINTER.md) |
 
 - Tapes store user data, not software. Use the cartridge's SAVE/LOAD commands
-- Keyboard files: listings, text and music; [examples](examples/README.md) and [converters](tools/README.md#keyboard-files) provided. Any key cancels entry. Keyboard > OSD Aborts VBK controls cancellation when opening the menu
+- Keyboard files: listings, text and music; [examples](examples/README.md) and [converters](tools/README.md#keyboard-files) provided. Any key cancels entry. System > OSD Aborts VBK controls cancellation when opening the menu
 - Printer capture: Stop Capture and Save, wait for Ready, then unmount before export
 - Timeshare: [UART network bridge setup](docs/EXPANDER1.md#timeshare-over-uart). Mounted printer images support simultaneous modem use
 
 ## Keyboard
+
+![VideoBrain Keyboard](images\VB_Keyboard.gif)
 
 | PC key | VideoBrain key |
 | --- | --- |
@@ -53,7 +58,7 @@ See [accuracy and remaining work](docs/ACCURACY.md).
 
 - SHIFT: toggle in the BIOS and most software; held in Timeshare. The PC keyboard's Caps Lock LED lights in upper SHIFT mode while the software keeps the BIOS SHIFT state (BIOS, APL/S and most cartridges)
 - Numbers: number row and keypad alias the VideoBrain numeric positions; select the software's numeric/SHIFT mode first
-- [Original keyboard, cartridge overlays and software instructions](docs/HOW-TO-PLAY.md)
+- [Cartridge overlays and software instructions](docs/HOW-TO-PLAY.md)
 
 ## Joysticks
 
@@ -74,7 +79,7 @@ See [accuracy and remaining work](docs/ACCURACY.md).
 ## Reset and status
 
 - Reset: power cycle; clears volatile memory, retains loaded ROMs
-- System > Master Control (Soft Reset) / Esc original reset key; software decides what to retain. Discards the APL/S program. Disable Esc with Keyboard > Esc Soft Reset > Off
+- System > Master Control (Soft Reset) / Esc original reset key; software decides what to retain. Discards the APL/S program. Disable Esc with System > Esc Soft Reset > Off
 - System > Info Messages > Off disable status popups, including errors
 
 ## Tools and building

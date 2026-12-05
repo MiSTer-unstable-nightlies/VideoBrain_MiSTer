@@ -49,8 +49,9 @@ localparam CONF_STR = {
 	"VideoBrain;UART300:110;",
 
 
-	// === CARTRIDGE ===
+	// === CARTRIDGE AND KEYBOARD FILE ===
 	"F1,BINVBC,Load Cartridge;",
+	"F4,VBK,Load VBK;",
 	"-;",
 
 
@@ -65,20 +66,6 @@ localparam CONF_STR = {
 	"DDP3O[40:39],Relative Speed,Slow,Normal,Fast;",
 	"P3-;",
 	"D4P3O[17:16],Paired Sticks,Off,1+2 / 3+4 (Pinball),1+3 / 2+4 (Doubles);",
-
-
-	// === KEYBOARD ===
-	"P4,Keyboard;",
-	"P4-;",
-	"P4F4,VBK,Load Keyboard File;",
-	"P4-;",
-	"P4O[31],OSD Aborts VBK,On,Off;",
-	"P4-;",
-	"H5P4O[18],Music Mode,Playback,Record;",
-	"h5D5P4O[18],Music Mode,Playback;",
-	"P4O[19],Music Repeat,Off,On;",
-	"P4-;",
-	"P4O[29],Esc Soft Reset,On,Off;",
 
 
 	// === TAPES ===
@@ -106,9 +93,9 @@ localparam CONF_STR = {
 	// === PRINTER ===
 	"P5,Printer;",
 	"P5-;",
-	"d6P5S2,VBP,Mount Capture Image;",
+	"d6P5S2,VBP,Mount Printer Image;",
 `ifdef VIDEOBRAIN_IMAGE_CREATE
-	"d6P5T[47],New Capture Image;",
+	"d6P5T[47],New Printer Image;",
 `endif
 	"P5-;",
 	"P5O[33],Capture Baud,300,110;",
@@ -149,9 +136,15 @@ localparam CONF_STR = {
 	"P2-;",
 	"P2O[22],Info Messages,On,Off;",
 	"P2O[24],Reset on Load,On,Off;",
+	"P2O[29],Esc Soft Reset,On,Off;",
 	"P2O[44],BIOS Clock,Manual,Auto (RTC);",
-	"P2O[32],UART Output,Modem,Printer;",	
-	"P2O[11:9],Mapper Fallback,Standard,Timeshare,Money Minder,APL/S,Info. Manager,4K RAM,BASIC;",
+	"P2O[32],UART Output,Modem,Printer;",
+	"P2O[11:9],Mapper Fallback,Standard,Timeshare,Money Minder,APL/S,Info. Manager,4K RAM,BASIC,Financier;",
+	"P2-;",
+	"P2O[31],OSD Aborts VBK,On,Off;",
+	"H5P2O[18],Music Mode,Playback,Record;",
+	"h5D5P2O[18],Music Mode,Playback;",
+	"P2O[19],Music Repeat,Off,On;",
 	"P2-;",
 	"DAP2R[28],Unload Cartridge;",
 	"P2T[27],Master Control (Soft Reset);",

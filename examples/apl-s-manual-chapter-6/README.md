@@ -4,10 +4,7 @@ Type-ins from *APL/S: The Computational Language User's Manual* (Wallace
 Judd and Simon Cintz, VideoBrain Computer Company, 1978), chapter 6,
 printed pages 49-59. See the [manual scan and publication details](https://www.orphanedgames.com/videobrain/manuals/VideoBrain_Manuals.htm).
 
-Load one `.vbk` into a fresh Computational Language workspace using
-Keyboard > Load Keyboard File. Each file includes its required subprograms.
-Definitions finish in immediate mode; type the launch name and press NEXT.
-The two immediate examples execute during entry. See [source entry](../../docs/KEYBOARD-INPUT.md#apls-source-entry).
+Load one `.vbk` into a fresh Computational Language workspace using **Load VBK**. Each file includes its required subprograms. Definitions finish in immediate mode; type the launch name and press NEXT. The two immediate examples execute during entry. See [source entry](../../docs/KEYBOARD-INPUT.md#apls-source-entry).
 
 | Source / matching VBK | Page | Launch and inputs |
 | --- | --- | --- |

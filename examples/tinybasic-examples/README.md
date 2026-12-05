@@ -1,10 +1,6 @@
 # Tiny BASIC checks
 
-Use Tiny BASIC cancelfix (CRC32 F3BFF3D3) with Mapper Fallback set to
-4K RAM. Wait for the input prompt, then select Keyboard > Load Keyboard
-File. Load one file at a time with automatic repeat disabled. Keep hands
-off the keyboard while loading. Each file selects letter mode initially
-and ends in letter mode.
+Use Tiny BASIC cancelfix (CRC32 F3BFF3D3) with Mapper Fallback set to 4K RAM. Wait for the input prompt, then select **Load VBK**. Load one file at a time with automatic repeat disabled. Keep hands off the keyboard while loading. Each file selects letter mode initially and ends in letter mode.
 
 Files 49-52 use acknowledged VBK4 input; earlier files are VBK2 inputs.
 Cores supporting automatic Tiny BASIC acknowledgement

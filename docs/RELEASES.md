@@ -2,6 +2,23 @@
 
 Binary identities and release-specific setup requirements. Use the [installation guide](../README.md#installing) for current setup and the [accuracy report](ACCURACY.md) for current implementation status.
 
+## VideoBrain 20261203
+
+[December 3 build](../releases/VideoBrain_20261203.rbf).
+
+- **Tapes > Create New Tape** and **Printer > New Printer Image** create and mount blank images from the OSD. These commands require [MiSTer Main 20261203](https://github.com/MiSTer-devel/Main_MiSTer/blob/master/releases/MiSTer_20261203) or later. Existing images can still be mounted with older Main versions.
+- **Load VBK** moves to the main menu, and keyboard options move to **System**.
+- The complete 8K Financier dump is recognized automatically. **System > Mapper Fallback** selects the mapping for unrecognized cartridges.
+- The Information Manager guide has revised operating instructions.
+- The MiSTer video framework now presents the newest completed frame in triple-buffered rotation.
+
+### Artifact
+
+- File: `VideoBrain_20261203.rbf`
+- Build source: `7fa28bd390eeb20de88054884ef45d97bfce55ba`
+- Size: 2,969,740 bytes
+- SHA-256: `6e6cbe1ddb6ab6cdcbfe7501160fd285d9fff501d6ea0b20a60d3e420ae931bb`
+
 ## VideoBrain 20261113
 
 [November 13 release](../releases/VideoBrain_20261113.rbf).

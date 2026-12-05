@@ -10,7 +10,7 @@ Three small projects for learning tape use: a Money Minder account, an Informati
 
 These images were generated from cartridge workspace data in a software emulator and encoded as cassette records. Record framing and CRCs have been checked. Restoring the APL/S and Money Minder payloads in the emulator reproduces the countdown and account balances. These particular VBT files still need LOAD/REVIEW verification on MiSTer; the steps below provide that check.
 
-Load the appropriate cartridge and Expander 1 firmware. Start each project from a fresh cartridge session. Copy [blank-tape.vbt](../blank-tape.vbt) under a new name and mount it with **Mount Record Tape**. Keep different files in the playback and record slots. Wait for the user LED to clear before changing images or resetting.
+Load the appropriate cartridge and Expander 1 firmware. Start each project from a fresh cartridge session. Choose **Tapes > Create New Tape** with MiSTer Main 20261203 or later. On older Main versions, copy [blank-tape.vbt](../blank-tape.vbt) under a new name and mount it with **Tapes > Mount Record Tape**. Keep different files in the playback and record slots. Wait for the user LED to clear before changing images or resetting.
 
 Recreating an example and reloading your own recording checks the complete path. A return to the menu or **Tape idle** alone does not verify saved data. See [tape setup](../../docs/TAPE.md) for mounting and rewinding.
 
@@ -32,7 +32,7 @@ To make a changed save, record another purchase, then mount or rewind your worki
 
 This creates database `TEST`, with one text field named `ITEM` and one record containing `APPLE`. NEXT is F3/Enter; SPECIAL is F4. Use SHIFT for numeric entry and check that the displayed length is `008` before accepting it.
 
-With a fresh writable tape mounted in **Mount Record Tape**, follow these prompts. Press NEXT after each typed answer.
+With a fresh writable tape mounted in the record deck, follow these prompts. Press NEXT after each typed answer.
 
 | Prompt | Answer | Finish with |
 |---|---|---|
@@ -56,10 +56,10 @@ See the [Information Manager Owner's Guide](../../docs/manual/information-manage
 
 ## APL/S: countdown
 
-[countdown.txt](countdown.txt) defines the original program `DOWN`. Enter each line at the APL/S prompt and press NEXT, or choose **Keyboard > Load Keyboard File** and load [countdown.vbk](countdown.vbk). `ENDE` finishes editing. Enter `DOWN` and press NEXT to run it. At `COUNT FROM`, enter `3` and NEXT. Expect 3, 2, 1, 0, then DONE, with a shrinking bar.
+[countdown.txt](countdown.txt) defines the original program `DOWN`. Enter each line at the APL/S prompt and press NEXT, or choose **Load VBK** and load [countdown.vbk](countdown.vbk). `ENDE` finishes editing. Enter `DOWN` and press NEXT to run it. At `COUNT FROM`, enter `3` and NEXT. Expect 3, 2, 1, 0, then DONE, with a shrinking bar.
 
 The countdown uses a short loop delay, not a real-time clock. Its steps are not exact seconds. Change the `5` in `WHIL K LT 5` to adjust the delay. Bar heights above 64 are clipped. Negative inputs are made positive and fractional inputs are rounded down.
 
-To save, finish or stop the program and return to the prompt. Mount your writable tape in **Mount Record Tape**, then submit `SAVE` with NEXT. Wait for `TAPE OK` and the user LED to clear.
+To save, finish or stop the program and return to the prompt. With the writable tape mounted in the record deck, submit `SAVE` with NEXT. Wait for `TAPE OK` and the user LED to clear.
 
 To verify, restart APL/S, mount the saved image as **Playback Tape**, rewind, then submit `LOAD`. After `TAPE OK`, run `DOWN` with 3 again and compare the result. Also try 0: it should display 0 and DONE without counting. Save an edited version to a working copy, restart, reload, and check that the edit survived.
