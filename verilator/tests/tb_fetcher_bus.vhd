@@ -37,7 +37,7 @@ BEGIN
   fetcher : ENTITY work.uv201_fetcher
     PORT MAP (clk => clk, reset_na => reset_na, brclk_ena => brclk_ena,
       line_start => line_start, fifo_clear => '0', vpos => to_unsigned(20, 9),
-      video_en => '1', list_a => '1', x_zoom => '0', y_zoom => '0',
+      video_en => '1', list_a => '1', x_shift => 0, y_shift => 0,
       obj_addr => obj_addr, obj_rdata => obj_data, bb_addr => bb_addr,
       bb_rdata => bb_data, umireq => umireq, dmareq => dmareq,
       fifo_writable => writable, fifo_wr_en => fifo_wr, fifo_wr_entry => entry,

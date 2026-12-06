@@ -44,6 +44,9 @@ ENTITY sys_bus IS
     uv_y_int    : OUT uv8;
     uv_final_mod : OUT uv8;
     uv_background: OUT uv8;
+    uv_x_offset : OUT uv8;
+    uv_y_offset : OUT uv8;
+    uv_zoom     : OUT uv8;
 
     uv_obj_addr  : IN  uv8;
     uv_obj_rdata : OUT uv8;
@@ -98,7 +101,8 @@ ARCHITECTURE rtl OF sys_bus IS
              hash = CART_CRC_WORDWISE2 OR
              hash = CART_CRC_VIDEOARTIST OR
              hash = CART_CRC_PINBALL OR
-             hash = CART_CRC_BLACKJACK;
+             hash = CART_CRC_BLACKJACK OR
+             hash = CART_CRC_DVD_BOUNCE;
     ELSIF size = to_unsigned(16#1000#, size'length) THEN
       RETURN hash = CART_CRC_MATHTUTOR1 OR
              hash = CART_CRC_LEMONADE OR
@@ -363,6 +367,9 @@ BEGIN
       y_int       => uv_y_int,
       final_mod   => uv_final_mod,
       background  => uv_background,
+      x_offset    => uv_x_offset,
+      y_offset    => uv_y_offset,
+      zoom        => uv_zoom,
       obj_addr    => uv_obj_addr,
       obj_rdata   => uv_obj_rdata
       );
@@ -591,6 +598,9 @@ BEGIN
         ELSIF cart_size = to_unsigned(16#2000#, cart_size'length) AND
               (NOT cart_crc) = CART_CRC_FINANCIER THEN
           cart_auto_type <= to_unsigned(CART_FINANCIER, 8);
+        ELSIF cart_size = to_unsigned(16#4000#, cart_size'length) AND
+              (NOT cart_crc) = CART_CRC_BASIC_22 THEN
+          cart_auto_type <= to_unsigned(CART_BASIC, 8);
         ELSIF is_standard_cart(cart_crc, cart_size) THEN
           cart_auto_type <= to_unsigned(CART_STD, 8);
         END IF;

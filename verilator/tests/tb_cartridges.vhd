@@ -11,7 +11,7 @@ ENTITY tb_cartridges IS
            info_patched_image : string := ""; tiny_image : string := "";
            tiny_banked : boolean := false; vbc_cases : string := "";
            tiny_supported : boolean := true; tiny_profile : natural := 6;
-           tiny_replacement : string := "");
+           tiny_replacement : string := ""; dvd_image : string := "");
 END ENTITY;
 
 ARCHITECTURE test OF tb_cartridges IS
@@ -686,6 +686,16 @@ BEGIN
       ASSERT apl_input_ready = '0' AND apl_key_accepted = '0'
         REPORT "Music unload retained readiness" SEVERITY failure;
       fetch <= '0';
+    END IF;
+    IF dvd_image /= "" THEN
+      fallback <= to_unsigned(CART_BASIC, 8); tick;
+      load_file(dvd_image);
+      read_at(16#1000#, 16#AA#);
+      read_at(16#1001#, 16#55#);
+      read_at(16#1800#, 16#AA#);
+      read_at(16#3000#, 255);
+      dma_at(16#1800#, 16#AA#);
+      REPORT "DVD bounce recognized with BASIC fallback";
     END IF;
     REPORT "Cartridge tests passed";
     std.env.stop;

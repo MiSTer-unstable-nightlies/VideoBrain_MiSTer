@@ -20,9 +20,10 @@ ENTITY uv201_fetcher IS
     video_en   : IN  std_logic;
     list_a     : IN  std_logic;
 
-    -- x zoom doubles pixels and object start column
-    x_zoom     : IN  std_logic;
-    y_zoom     : IN  std_logic;
+    x_shift    : IN  uv201_zoom_shift_t;
+    y_shift    : IN  uv201_zoom_shift_t;
+    clip_x     : IN  std_logic := '0';
+    x_offset   : IN  uv8 := (OTHERS => '0');
 
     obj_addr   : OUT uv8;
     obj_rdata  : IN  uv8;
@@ -73,6 +74,8 @@ ARCHITECTURE rtl OF uv201_fetcher IS
   SIGNAL xcopy_l    : std_logic := '0';
   SIGNAL color_l    : std_logic_vector(4 DOWNTO 0) := (OTHERS => '0');
   SIGNAL xdelta_l   : natural RANGE 0 TO 511 := 0;
+  SIGNAL xnext      : natural RANGE 0 TO 639;
+  SIGNAL more_bytes : std_logic;
   SIGNAL gap_l      : uv8 := (OTHERS => '0');
   SIGNAL dma_data_l : uv8 := (OTHERS => '0');
 
@@ -119,9 +122,12 @@ BEGIN
   END PROCESS;
 
   bb_addr <= ptr_l;
+  xnext <= xdelta_l + to_integer(shift_left(to_unsigned(8, 8), x_shift));
+  more_bytes <= to_std_logic(bytes_left > 1 AND (clip_x = '0' OR xnext < VISAREA_WIDTH));
+
   -- hold dma request between bytes
   umireq <= '1' WHEN fifo_writable = '1' AND
-    (state = ST_DMA_WAIT OR (state = ST_DMA_PUSH AND bytes_left > 1)) ELSE '0';
+    (state = ST_DMA_WAIT OR (state = ST_DMA_PUSH AND more_bytes = '1')) ELSE '0';
 
   PROCESS(state, gap_l, dma_data_l, color_l, fifo_writable) IS
   BEGIN
@@ -142,10 +148,10 @@ BEGIN
   PROCESS(clk, reset_na) IS
     VARIABLE y_v      : natural RANGE 0 TO 511;
     VARIABLE height_v : natural RANGE 0 TO 64;
-    VARIABLE span_v   : natural RANGE 0 TO 510;
-    VARIABLE height_t : natural RANGE 0 TO 128;
+    VARIABLE span_v   : natural RANGE 0 TO 1024;
+    VARIABLE height_t : natural RANGE 0 TO 1024;
     VARIABLE y_t      : natural RANGE 0 TO 511;
-    VARIABLE xstart_v : natural RANGE 0 TO 510;
+    VARIABLE xstart_v : natural RANGE 0 TO 4335;
     VARIABLE row_v    : natural RANGE 0 TO 511;
     VARIABLE width_v  : natural RANGE 0 TO 32;
     VARIABLE base_v   : unsigned(12 DOWNTO 0);
@@ -203,9 +209,7 @@ BEGIN
             IF height_t = 0 THEN
               height_t := 64;
             END IF;
-            IF y_zoom = '1' THEN
-              height_t := height_t * 2;
-            END IF;
+            height_t := to_integer(shift_left(to_unsigned(height_t, 11), y_shift));
             y_t := to_integer(xy_hi_l(7) & y_lo_l);
 
             IF to_integer(vpos) >= y_t AND to_integer(vpos) < y_t + height_t THEN
@@ -248,27 +252,16 @@ BEGIN
               width_v := 32;
             END IF;
 
-            IF y_zoom = '1' THEN
-              span_v := height_v * 2;
-            ELSE
-              span_v := height_v;
-            END IF;
-
-            IF x_zoom = '1' THEN
-              xstart_v := to_integer(x_l) * 2;
-            ELSE
-              xstart_v := to_integer(x_l);
-            END IF;
+            span_v := to_integer(shift_left(to_unsigned(height_v, 11), y_shift));
+            xstart_v := to_integer(shift_left(resize(x_l, 12), x_shift)) +
+                        to_integer(x_offset);
 
             IF to_integer(vpos) >= y_v AND
                to_integer(vpos) < y_v + span_v AND
+               ((clip_x = '0' AND x_offset = 0) OR xstart_v < VISAREA_WIDTH) AND
                xstart_v >= xdelta_l THEN
 
-              IF y_zoom = '1' THEN
-                row_v := (to_integer(vpos) - y_v) / 2;
-              ELSE
-                row_v := to_integer(vpos) - y_v;
-              END IF;
+              row_v := to_integer(shift_right(vpos - to_unsigned(y_v, vpos'length), y_shift));
               base_v := rp_hi_l(4 DOWNTO 0) & rp_lo_l;
               IF dx_l(7) = '1' THEN
                 offset_v := row_v;
@@ -312,13 +305,9 @@ BEGIN
 
           WHEN ST_DMA_PUSH =>
             IF brclk_ena = '1' AND fifo_writable = '1' THEN
-              IF x_zoom = '1' THEN
-                xdelta_l <= xdelta_l + 16;
-              ELSE
-                xdelta_l <= xdelta_l + 8;
-              END IF;
+              xdelta_l <= xnext MOD 512;
 
-              IF bytes_left > 1 THEN
+              IF more_bytes = '1' THEN
                 bytes_left <= bytes_left - 1;
                 IF xcopy_l = '0' THEN
                   ptr_l <= to_unsigned(

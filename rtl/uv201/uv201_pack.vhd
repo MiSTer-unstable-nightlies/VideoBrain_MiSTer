@@ -22,6 +22,8 @@ PACKAGE uv201_pack IS
     color   => (OTHERS => '0')
     );
 
+  SUBTYPE uv201_zoom_shift_t IS natural RANGE 0 TO 4;
+
   CONSTANT UV201_FIFO_DEPTH : natural := 10;
 
 END PACKAGE uv201_pack;

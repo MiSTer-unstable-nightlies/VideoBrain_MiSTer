@@ -21,6 +21,8 @@ ENTITY videobrain_core IS
     timing_reset_na : IN std_logic := '0';
     progressive : IN std_logic := '0';
     four_level_intensity : IN std_logic := '0';
+    patent_scroll : IN std_logic := '0';
+    patent_zoom   : IN std_logic := '0';
     rtc_clock_enable : IN std_logic := '0';
     rtc_time_valid : IN std_logic := '0';
     rtc_time : IN unsigned(55 DOWNTO 0) := (OTHERS => '0');
@@ -169,6 +171,13 @@ ARCHITECTURE rtl OF videobrain_core IS
   SIGNAL hblank_l, vblank_l : std_logic;
   SIGNAL hpos_l : unsigned(7 DOWNTO 0);
   SIGNAL final_mod_l, background_l : uv8;
+  SIGNAL x_offset_reg, y_offset_reg, zoom_reg : uv8;
+  SIGNAL patent_zoom_l : std_logic := '0';
+  SIGNAL patent_x_shift, patent_y_shift : uv201_zoom_shift_t := 0;
+  SIGNAL x_shift, y_shift : uv201_zoom_shift_t;
+  SIGNAL x_offset_l, y_offset_l : uv8 := (OTHERS => '0');
+  SIGNAL composer_y : unsigned(8 DOWNTO 0);
+  SIGNAL composer_visible : std_logic;
 
   SIGNAL io_addr  : uv8;
   SIGNAL io_rd    : std_logic;
@@ -196,6 +205,18 @@ ARCHITECTURE rtl OF videobrain_core IS
   SIGNAL uv_o_frz_l  : std_logic;
   SIGNAL uv_y_int_l  : uv8;
   SIGNAL uv_yint_ho_l : std_logic;
+
+  -- US4177462A defines four one-hot multipliers. Reserved codes select 1x.
+  FUNCTION decode_zoom(code : unsigned(3 DOWNTO 0)) RETURN uv201_zoom_shift_t IS
+  BEGIN
+    CASE code IS
+      WHEN x"1"   => RETURN 1;
+      WHEN x"2"   => RETURN 2;
+      WHEN x"4"   => RETURN 3;
+      WHEN x"8"   => RETURN 4;
+      WHEN OTHERS => RETURN 0;
+    END CASE;
+  END FUNCTION;
 
 BEGIN
   machine_reset_na <= reset_na AND NOT power_busy;
@@ -429,6 +450,9 @@ BEGIN
       uv_y_int       => uv_y_int_l,
       uv_final_mod   => final_mod_l,
       uv_background  => background_l,
+      uv_x_offset    => x_offset_reg,
+      uv_y_offset    => y_offset_reg,
+      uv_zoom        => zoom_reg,
       uv_obj_addr    => uv_obj_addr,
       uv_obj_rdata   => uv_obj_rdata,
       dl_addr        => dl_addr,
@@ -583,6 +607,43 @@ BEGIN
     END IF;
   END PROCESS;
 
+  -- Latch experimental composer controls at horizontal blank.
+  PROCESS (clk, machine_reset_na) IS
+  BEGIN
+    IF machine_reset_na = '0' THEN
+      x_offset_l <= (OTHERS => '0');
+      y_offset_l <= (OTHERS => '0');
+      patent_zoom_l <= '0';
+      patent_x_shift <= 0;
+      patent_y_shift <= 0;
+    ELSIF rising_edge(clk) THEN
+      IF hblank_rising = '1' THEN
+        patent_zoom_l <= patent_zoom;
+        patent_x_shift <= decode_zoom(zoom_reg(7 DOWNTO 4));
+        IF y_zoom_l = '1' THEN
+          patent_y_shift <= decode_zoom(zoom_reg(3 DOWNTO 0));
+        ELSE
+          patent_y_shift <= 0;
+        END IF;
+        IF patent_scroll = '1' THEN
+          x_offset_l <= x_offset_reg;
+          y_offset_l <= y_offset_reg;
+        ELSE
+          x_offset_l <= (OTHERS => '0');
+          y_offset_l <= (OTHERS => '0');
+        END IF;
+      END IF;
+    END IF;
+  END PROCESS;
+
+  x_shift <= patent_x_shift WHEN patent_zoom_l = '1' ELSE
+             1 WHEN x_zoom_l = '1' ELSE 0;
+  y_shift <= patent_y_shift WHEN patent_zoom_l = '1' ELSE
+             1 WHEN y_zoom_l = '1' ELSE 0;
+
+  composer_visible <= to_std_logic(vpos_l >= resize(y_offset_l, vpos_l'length));
+  composer_y <= vpos_l - resize(y_offset_l, vpos_l'length);
+
   u_fetcher : ENTITY work.uv201_fetcher
     PORT MAP (
       clk           => clk,
@@ -590,11 +651,13 @@ BEGIN
       brclk_ena     => brclk_ena_l,
       line_start    => line_start_l,
       fifo_clear    => hblank_rising,
-      vpos          => vpos_l,
-      video_en      => uv_o_enb,
+      vpos          => composer_y,
+      video_en      => uv_o_enb AND composer_visible,
       list_a        => uv_o_a_b,
-      x_zoom        => x_zoom_l,
-      y_zoom        => y_zoom_l,
+      x_shift       => x_shift,
+      x_offset      => x_offset_l,
+      y_shift       => y_shift,
+      clip_x        => patent_zoom_l,
       obj_addr      => uv_obj_addr,
       obj_rdata     => uv_obj_rdata,
       bb_addr       => bb_addr,
@@ -639,8 +702,9 @@ BEGIN
       final_mod  => std_logic_vector(final_mod_l),
       background => std_logic_vector(background_l),
       four_level_intensity => four_level_intensity,
-      x_zoom     => x_zoom_l,
+      x_shift    => x_shift,
       video_en   => uv_o_enb,
+      composer_visible => composer_visible,
       ce_pix     => ce_pix,
       idx        => vid_idx,
       r          => vid_r,

@@ -98,3 +98,20 @@ Further Music Teacher patch improvements and a possible musical homebrew explori
 
 Video > Colors defaults to 16 (Original), retaining the established two-level palette. The optional 32 (Patent) mode uses both intensity bits for four ordered RGB levels. The [Umtech patent](https://patents.google.com/patent/US4232374A/en) specifies four intensities; the current numerical levels are experimental and have not been
 matched to analog measurements. See [color values](TINYBASIC-COLORS.md). This optional mode changes the BIOS color bars, which use intensity codes 01 and 10.
+
+### Experimental programmable zoom
+
+**Video > Patent Zoom** defaults to Off, using the command register's 1x/2x
+zoom per axis as described in [US4232374A](https://patents.google.com/patent/US4232374A/en).
+With the option On, the write-only `$08F6` register described in
+[US4177462A](https://patents.justia.com/patent/4177462) selects the scale.
+The high nibble controls X. The low nibble controls Y when bit 5 of `$08F7`
+is set. Nibble values 0, 1, 2, 4 and 8 select 1x, 2x, 4x, 8x and 16x.
+The core resets the register to zero, treats reserved nibble values as 1x,
+and applies experimental settings at horizontal blank.
+
+X zoom scales the object's start column and pixel width. Y zoom repeats
+bitmap rows from the object's programmed start line. Zoomed objects clip
+at the active raster edges. Patent Scroll can independently offset the
+result in output dots and lines. Retail UV201 support for `$08F6` and its
+write timing remain unverified.

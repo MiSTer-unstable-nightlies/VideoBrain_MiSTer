@@ -1,6 +1,6 @@
 | Item | Details |
 | --- | --- |
-| Title | Tiny BASIC Enhanced 2.0 candidate |
+| Title | Tiny BASIC Enhanced 2.2 |
 | Based on | Tiny BASIC for F8 by Jerry D. Fox |
 | Port | Continuing port work previously done by Sean Riddle |
 | Display | 24 x 15; 3072 bytes for programs and arrays |
@@ -8,10 +8,12 @@
 | Tape | Expander 1; program text only; rewind before reading |
 | Keyboard | Shift+T: <; Shift+Y: >; Shift toggles symbols |
 
-On MiSTer, the 2.0 candidate (CRC-32 `4ACC6012`) loaded an eight-line program
-with TAPE OK, listed and ran it correctly, and returned to READY with serial
-output still active. See the [tape acceptance examples](../examples/tinybasic-examples/README.md#enhanced-20-tape-acceptance-49-52)
-for the remaining checks.
+The core recognizes the raw 2.2 BIN by CRC-32 `A86D1043`. The VBC declares
+the BASIC mapper and works with earlier builds that support that VBC profile.
+On MiSTer, 2.2 saved, loaded and listed the semicolon example in one session.
+RUN printed `2`, `3` and `DONE` before and after loading. See the
+[tape acceptance examples](../examples/tinybasic-examples/README.md#enhanced-20-tape-acceptance-49-52)
+for the other tape commands.
 
 | Command | Aliases | Function |
 | --- | --- | --- |

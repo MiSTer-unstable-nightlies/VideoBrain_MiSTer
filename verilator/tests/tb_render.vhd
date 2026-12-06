@@ -11,7 +11,8 @@ END ENTITY;
 ARCHITECTURE test OF tb_render IS
   SIGNAL clk : std_logic := '0';
   SIGNAL reset_na, brclk_ena, hblank, vblank, fifo_valid : std_logic := '0';
-  SIGNAL x_zoom, video_en : std_logic := '0';
+  SIGNAL x_shift : uv201_zoom_shift_t := 0;
+  SIGNAL video_en : std_logic := '0';
   SIGNAL four_level_intensity : std_logic := '0';
   SIGNAL entry : uv201_fifo_entry_t := UV201_FIFO_ENTRY_ZERO;
   SIGNAL background, final_mod : std_logic_vector(7 DOWNTO 0) := x"00";
@@ -27,7 +28,7 @@ BEGIN
               fifo_valid => fifo_valid, fifo_entry => entry, fifo_pop => OPEN,
               final_mod => final_mod, background => background,
               four_level_intensity => four_level_intensity,
-              x_zoom => x_zoom, video_en => video_en,
+              x_shift => x_shift, video_en => video_en,
               ce_pix => ce_pix, idx => idx, r => r, g => g, b => b,
               de => de, hs => OPEN, vs => OPEN, hb => OPEN, vb => OPEN);
 
@@ -70,14 +71,14 @@ BEGIN
       reset_na <= '1';
       fifo_valid <= '0';
       final_mod <= x"00";
-      x_zoom <= '0';
+      x_shift <= 0;
       four_level_intensity <= to_std_logic(mode = 1);
       FOR code IN 0 TO 31 LOOP
         background <= std_logic_vector(to_unsigned(code, 8));
         pixel(code);
       END LOOP;
       FOR zoom IN 0 TO 1 LOOP
-        x_zoom <= to_std_logic(zoom = 1);
+        x_shift <= zoom;
         FOR modifier IN 0 TO 31 LOOP
           bg := (modifier + 9) MOD 32;
           color := (modifier + 17) MOD 32;

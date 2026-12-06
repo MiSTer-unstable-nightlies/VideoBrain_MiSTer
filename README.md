@@ -73,6 +73,8 @@ See [accuracy and remaining work](docs/ACCURACY.md).
 
 - Output: 480i (Original), 240p or 480p; select Apply Video Output to switch
 - Colors: 16 (Original) by default; 32 (Patent) uses experimental intensity mapping
+- HW Scroll: Off (Original) by default; On (Patent) enables hardware scrolling from the first Umtech patent
+- HW Zoom: Off (Original) by default; On (Patent) enables 1x-16x hardware zoom from the first Umtech patent
 
 [Output behavior and color accuracy](docs/VIDEO.md).
 

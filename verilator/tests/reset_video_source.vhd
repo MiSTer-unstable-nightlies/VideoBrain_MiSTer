@@ -38,7 +38,7 @@ BEGIN
               hblank => hblank, vblank => vblank, hpos => x, vpos => y,
               fifo_valid => '0', fifo_entry => UV201_FIFO_ENTRY_ZERO,
               fifo_pop => OPEN, final_mod => x"00", background => x"07",
-              x_zoom => '0', video_en => '1', ce_pix => ce_pix, idx => OPEN,
+              x_shift => 0, video_en => '1', ce_pix => ce_pix, idx => OPEN,
               r => r, g => g, b => b, de => de, hs => hs, vs => vs,
               hb => hb, vb => vb);
 

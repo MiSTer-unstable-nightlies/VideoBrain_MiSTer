@@ -546,6 +546,32 @@ test-fetcher-bus:
 
 .PHONY: test-fetcher-bus
 
+.PHONY: test-patent-scroll
+test-patent-scroll:
+	$(call check_input,SCROLL_CART)
+	@mkdir -p out/patent_scroll
+	$(GHDL) -a --std=08 --workdir=out/patent_scroll -Wno-hide $(VHD_SRC) tests/tb_patent_scroll.vhd
+	$(GHDL) -r --std=08 --workdir=out/patent_scroll tb_patent_scroll --assert-level=error --ieee-asserts=disable -gcart_file="$(SCROLL_CART)"
+
+.PHONY: test-patent-zoom
+test-patent-zoom:
+	$(call check_input,ZOOM_CART)
+	@mkdir -p out/patent_zoom
+	$(GHDL) -a --std=08 --workdir=out/patent_zoom -Wno-hide $(VHD_SRC) tests/tb_patent_zoom.vhd
+	$(GHDL) -r --std=08 --workdir=out/patent_zoom tb_patent_zoom --assert-level=error --ieee-asserts=disable -gcart_file="$(ZOOM_CART)"
+	$(GHDL) -r --std=08 --workdir=out/patent_zoom tb_patent_zoom --assert-level=error --ieee-asserts=disable -gcart_file="$(ZOOM_CART)" -gcheck_patent=false
+
+.PHONY: test-patent-demo
+test-patent-demo:
+	$(call check_input,DEMO_CART)
+	$(call check_input,DEMO_OPPOSITE_CART)
+	$(call check_input,DEMO_CORNER_CART)
+	@mkdir -p out/patent_demo
+	$(GHDL) -a --std=08 --workdir=out/patent_demo -Wno-hide $(VHD_SRC) tests/tb_patent_demo.vhd
+	$(GHDL) -r --std=08 --workdir=out/patent_demo tb_patent_demo --assert-level=error --ieee-asserts=disable -gcart_file="$(DEMO_CART)"
+	$(GHDL) -r --std=08 --workdir=out/patent_demo tb_patent_demo --assert-level=error --ieee-asserts=disable -gcart_file="$(DEMO_OPPOSITE_CART)" -gscenario=1
+	$(GHDL) -r --std=08 --workdir=out/patent_demo tb_patent_demo --assert-level=error --ieee-asserts=disable -gcart_file="$(DEMO_CORNER_CART)" -gscenario=2
+
 test-cpu-audio:
 	@mkdir -p out/cpu_audio
 	$(GHDL) -a --std=08 --workdir=out/cpu_audio $(RTL)/f8/base_pack.vhd \

@@ -88,6 +88,9 @@ PACKAGE uv202_pack IS
   CONSTANT CART_CRC_COMPLANG      : uv32 := x"9106CD4B";
   CONSTANT CART_CRC_INFOMAN       : uv32 := x"B5CB57CE";
 
+  CONSTANT CART_CRC_DVD_BOUNCE    : uv32 := x"04509EEF";
+
+  CONSTANT CART_CRC_BASIC_22      : uv32 := x"A86D1043";
 
 
   CONSTANT BBUS_RES2_LO   : natural := 16#0000#;
@@ -110,7 +113,10 @@ PACKAGE uv202_pack IS
 
   CONSTANT REG_Y_INTERRUPT   : natural := 16#F0#;
   CONSTANT REG_FINAL_MOD     : natural := 16#F2#;
+  CONSTANT REG_X_OFFSET      : natural := 16#F3#;
+  CONSTANT REG_Y_OFFSET      : natural := 16#F4#;
   CONSTANT REG_BACKGROUND    : natural := 16#F5#;
+  CONSTANT REG_ZOOM          : natural := 16#F6#;
   CONSTANT REG_COMMAND       : natural := 16#F7#;
 
   CONSTANT REG_X_FREEZE      : natural := 16#F8#;
