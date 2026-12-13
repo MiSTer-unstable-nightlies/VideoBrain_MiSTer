@@ -13,10 +13,13 @@ module videobrain_progressive (
 
 // clk is 1052/525 times the native clock. Four banks cover the half-line
 // field-length variation with a 2.5-line delay from the first long field.
+// Every long-field vsync is checked against the reader. A core reset (cart
+// load, reset button) restarts native timing at a new phase, so the reader
+// resyncs whenever it is not at the frame start with the anchored bank.
 reg [23:0] lines [0:1023];
 reg hs_d = 0, vs_d = 1, saw_vsync_end = 0;
 reg capturing = 0, ready = 0;
-reg [1:0] write_bank = 0, read_bank = 0;
+reg [1:0] write_bank = 0, read_bank = 0, anchor_bank = 0;
 reg [7:0] write_x = 0, read_x = 0;
 reg [8:0] read_y = 0;
 reg read_field = 0, repeat_line = 0;
@@ -24,10 +27,17 @@ reg [12:0] startup_delay = 0;
 reg [2:0] pixel_delay = 0;
 wire tick = pixel_delay == 0;
 wire line_start = ce_pix && hs && !hs_d;
-wire anchor = ce_pix && vs && !vs_d && !field && saw_vsync_end && !capturing;
-wire [1:0] next_bank = anchor ? 2'd0 : write_bank + 1'b1;
-wire [9:0] write_addr = line_start || anchor ? {next_bank, 8'd0} : {write_bank, write_x};
+wire anchor = ce_pix && vs && !vs_d && !field && saw_vsync_end;
+wire first_anchor = anchor && !capturing;
+wire [1:0] next_bank = first_anchor ? 2'd0 : write_bank + 1'b1;
+wire new_line = line_start || first_anchor;
+wire [9:0] write_addr = new_line ? {next_bank, 8'd0} : {write_bank, write_x};
 wire padded = read_field && read_y == 262;
+// The reader is at the anchored frame start, allowing for the clock crossing.
+wire frame_start = read_bank == anchor_bank && (
+    (!read_field && read_y == 0 && read_x <= 1 && !repeat_line) ||
+    (read_field && read_y == 262 && read_x == 227 &&
+     repeat_line == linedouble));
 
 always @(posedge clk) begin
     if (!reset && ce_pix && (capturing || anchor))
@@ -52,6 +62,7 @@ always @(posedge clk) begin
         ready <= 0;
         write_bank <= 0;
         read_bank <= 0;
+        anchor_bank <= 0;
         write_x <= 0;
         read_x <= 0;
         read_y <= 0;
@@ -68,8 +79,8 @@ always @(posedge clk) begin
             hs_d <= hs;
             vs_d <= vs;
             if (!vs) saw_vsync_end <= 1;
-            if (capturing || anchor) begin
-                if (line_start || anchor) begin
+            if (capturing || first_anchor) begin
+                if (new_line) begin
                     write_bank <= next_bank;
                     write_x <= 1;
                 end else write_x <= write_x + 1'b1;
@@ -77,6 +88,7 @@ always @(posedge clk) begin
         end
         if (anchor) begin
             capturing <= 1;
+            anchor_bank <= new_line ? next_bank : write_bank;
             startup_delay <= 4569;
         end else if (startup_delay != 0) startup_delay <= startup_delay - 1'b1;
 
@@ -99,13 +111,13 @@ always @(posedge clk) begin
                 end
             end else read_x <= read_x + 1'b1;
         end
-        if (startup_delay == 1) begin
+        if (startup_delay == 1 && !(ready && frame_start)) begin
             ce_out <= 0;
             ready <= 1;
             pixel_delay <= linedouble ? 3'd3 : 3'd7;
             read_x <= 0;
             read_y <= 0;
-            read_bank <= 0;
+            read_bank <= anchor_bank;
             read_field <= 0;
             repeat_line <= 0;
         end

@@ -7,14 +7,17 @@ always #5260 clk_native = ~clk_native;
 always #5250 clk_progressive = ~clk_progressive;
 wire clk_video = dut.clk_video;
 wire clock_model = dut.video_output != 0 ? clk_progressive : clk_native;
-reg reset = 1;
+reg reset = 1, source_hold = 0;
+// Pausing the source shifts native timing against the progressive reader,
+// as a machine reset during cart loading does.
+wire source_clk = clk & ~source_hold;
 reg [127:0] status = 0;
 wire ce, field, de, hs, vs, hb, vb;
 wire [7:0] x, r, g, b;
 wire [8:0] y;
 
 video_test_source source (
-    .clk(clk), .reset_na(~reset), .progressive(1'b0),
+    .clk(source_clk), .reset_na(~reset), .progressive(1'b0),
     .ce_pix(ce), .field(field), .de(de), .hs(hs), .vs(vs), .hb(hb), .vb(vb),
     .hpos(x), .vpos(y), .r(r), .g(g), .b(b)
 );
@@ -93,6 +96,7 @@ always @(negedge clk) begin
         native_history[native_written % 16] = {field, hs, vs, hb, vb, de, r, g, b};
         native_written = native_written + 1;
     end
+    if (source_hold) fields = 0;
     if (!reset && field != field_d) begin
         if (fields > 0 && machine_cycles - last_field != (field_d ? 262 : 263)*912)
             $fatal(1, "Output mode changed native machine timing");
@@ -103,7 +107,7 @@ always @(negedge clk) begin
 end
 
 // Compare against complete source fields, independently of the four line banks.
-reg [23:0] pixels [0:2398559];
+reg [23:0] pixels [0:3597839];
 reg source_short [0:39];
 integer source_frame = -1, source_x = 0, source_y = 0;
 reg source_hs_d = 0, source_vs_d = 1;
@@ -111,7 +115,9 @@ integer expected_frame = -1, output_x = 0, output_y = 0, output_copy = 0;
 integer frames_240 = 0, frames_480 = 0, checked_pixels = 0;
 integer cycles = 0, last_pixel = 0, last_frame = 0;
 integer native_pixels = 0, bridge_pixels = 0, mixer_pixels = 0, output_pixels = 0;
-integer frame_pixels = 0, settled_frames = 0;
+integer frame_pixels = 0, settled_frames = 0, anchor_frame = -1, resyncs = 0;
+integer restart_frame = -1;
+reg restart_check = 0;
 reg checking = 0, old_ready = 0, old_ce = 0;
 reg [23:0] expected_rgb;
 integer expected_index;
@@ -179,7 +185,7 @@ always @(negedge clk_video) begin
             if (dut.video_vs && !source_vs_d) begin
                 source_frame = source_frame + 1;
                 source_y = 0;
-                if (source_frame >= 40) $fatal(1, "Source history exhausted");
+                if (source_frame >= 60) $fatal(1, "Source history exhausted");
                 source_short[source_frame] = dut.video_field;
             end
             if (source_frame >= 0)
@@ -189,12 +195,15 @@ always @(negedge clk_video) begin
             source_vs_d = dut.video_vs;
         end
         if (dut.progressive_video.anchor) begin
-            expected_frame = source_frame;
+            anchor_frame = source_frame;
             if (source_short[source_frame]) $fatal(1, "Buffer did not anchor to a long field");
         end
-        if (dut.output_mode != old_mode) checking = 0;
-        if (dut.progressive_video.ready && !old_ready) begin
+        if (dut.output_mode != old_mode || source_hold) checking = 0;
+        // The reader restarts on the next clock edge, at the anchored frame.
+        if (restart_check) begin
+            restart_check = 0;
             checking = 1;
+            expected_frame = restart_frame;
             output_x = 0;
             output_y = 0;
             output_copy = 0;
@@ -202,6 +211,12 @@ always @(negedge clk_video) begin
             last_frame = 0;
             frame_pixels = 0;
             settled_frames = 0;
+        end
+        if (dut.progressive_video.startup_delay == 1 &&
+            !(dut.progressive_video.ready && dut.progressive_video.frame_start)) begin
+            if (dut.progressive_video.ready) resyncs = resyncs + 1;
+            restart_check = 1;
+            restart_frame = anchor_frame;
         end
         old_ready = dut.progressive_video.ready;
         old_mode = dut.output_mode;
@@ -262,7 +277,7 @@ always @(negedge clk_video) begin
         if (dut.video_mixer.scandoubler || dut.video_mixer.hq2x || dut.VGA_SL != 0)
             $fatal(1, "Generic scandoubler effects must stay disabled");
     end
-    if (cycles > 16000000) $fatal(1, "Video test timed out");
+    if (cycles > 24000000) $fatal(1, "Video test timed out");
 end
 
 task request_mode(input [1:0] mode);
@@ -291,6 +306,15 @@ initial begin
     reset = 0;
     request_mode(1);
     wait (frames_240 == 4);
+    // A cart load restarts native timing at a new phase.
+    wait (y == 150 && x == 60);
+    @(negedge clk);
+    while (ce) @(negedge clk);
+    source_hold = 1;
+    repeat (12345) @(negedge clk);
+    source_hold = 0;
+    wait (frames_240 == 7);
+    if (resyncs != 1) $fatal(1, "240p buffer did not resync after timing restart");
     request_mode(2);
     wait (frames_480 == 4);
     mixer_start = mixer_pixels;
@@ -310,6 +334,7 @@ initial begin
     repeat (10000) @(negedge clk);
     if (native_pixels - native_start != bridge_pixels - bridge_start)
         $fatal(1, "Native output lost pixels");
+    if (resyncs != 1) $fatal(1, "Progressive buffer resynced without a timing change");
     if (native_pixels < 1000 || checked_pixels < 1000000)
         $fatal(1, "Insufficient video coverage");
     if (osd_rows_240 < 32 || osd_rows_480 < 32)
